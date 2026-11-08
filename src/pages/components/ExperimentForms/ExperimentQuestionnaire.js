@@ -136,7 +136,7 @@ const ExperimentQuestionnaire = () => {
     >
       <Box
         sx={{
-          width: { xs: '100%', sm: '60%' },
+          width: { xs: '100%'},
           padding: { xs: 2, sm: 3 },
           display: 'flex',
           flexDirection: 'column',

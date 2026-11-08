@@ -12,17 +12,25 @@ import {
   Stepper,
   Step,
   StepLabel,
+  StepConnector,
+  stepConnectorClasses,
   Snackbar,
   Alert,
+  Chip,
   CircularProgress,
+  Container,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogContentText,
   DialogActions,
   Button,
-  LinearProgress,
+  Paper,
 } from '@mui/material';
+import { alpha, styled } from '@mui/material/styles';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
+import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
 import { useTranslation } from 'react-i18next';
 
 import ExperimentTask from '../components/ExperimentForms/ExperimentTask';
@@ -42,6 +50,101 @@ import {
   pickFreshestDraft,
   useExperimentDraftAutosave,
 } from '../../hooks/useExperimentDraftAutosave';
+
+const PAGE_BG = '#f8f9fb';
+
+const StepsConnector = styled(StepConnector)(({ theme }) => ({
+  [`&.${stepConnectorClasses.alternativeLabel}`]: { top: 15 },
+  [`& .${stepConnectorClasses.line}`]: {
+    borderTopWidth: 2,
+    borderRadius: 1,
+    borderColor: theme.palette.divider,
+    transition: 'border-color .2s',
+  },
+  [`&.${stepConnectorClasses.active} .${stepConnectorClasses.line}, &.${stepConnectorClasses.completed} .${stepConnectorClasses.line}`]:
+    { borderColor: theme.palette.primary.main },
+}));
+
+const StepIcon = ({ active, completed, icon }) => (
+  <Box
+    sx={(theme) => ({
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 32,
+      height: 32,
+      borderRadius: '50%',
+      fontSize: 14,
+      fontWeight: 700,
+      transition: 'all .2s',
+      ...(active
+        ? {
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
+            boxShadow: `0 0 0 5px ${alpha(theme.palette.primary.main, 0.18)}`,
+          }
+        : completed
+          ? { bgcolor: alpha(theme.palette.primary.main, 0.12), color: 'primary.main' }
+          : { bgcolor: 'background.paper', color: 'text.disabled', border: `1.5px solid ${theme.palette.divider}` }),
+    })}
+  >
+    {completed && !active ? <CheckRoundedIcon sx={{ fontSize: 18 }} /> : icon}
+  </Box>
+);
+
+const stepLabelSx = (enabled) => ({
+  cursor: enabled ? 'pointer' : 'default',
+  '& .MuiStepLabel-label': {
+    mt: 1,
+    fontSize: 14,
+    fontWeight: 500,
+    color: enabled ? 'text.secondary' : 'text.disabled',
+  },
+  '& .MuiStepLabel-label.Mui-active': { color: 'text.primary', fontWeight: 700 },
+  '& .MuiStepLabel-label.Mui-completed': { color: 'text.primary', fontWeight: 500 },
+});
+
+const AutosaveIndicator = ({ status }) => {
+  const { t } = useTranslation();
+
+  if (status === AUTOSAVE_STATUS.SAVING) {
+    return (
+      <Chip
+        role="status"
+        size="small"
+        variant="outlined"
+        icon={<CircularProgress size={12} />}
+        label={t('autosave_saving')}
+        sx={{ color: 'text.secondary', '& .MuiChip-icon': { ml: 1 } }}
+      />
+    );
+  }
+  if (status === AUTOSAVE_STATUS.SAVED) {
+    return (
+      <Chip
+        role="status"
+        size="small"
+        variant="outlined"
+        color="success"
+        icon={<CloudDoneOutlinedIcon />}
+        label={t('autosave_saved')}
+      />
+    );
+  }
+  if (status === AUTOSAVE_STATUS.ERROR) {
+    return (
+      <Chip
+        role="status"
+        size="small"
+        variant="outlined"
+        color="warning"
+        icon={<CloudOffOutlinedIcon />}
+        label={t('autosave_error')}
+      />
+    );
+  }
+  return null;
+};
 
 const CreateExperiment = () => {
   const { t } = useTranslation();
@@ -274,80 +377,38 @@ const CreateExperiment = () => {
     handleCreateExperiment();
   };
 
-  const makeStepIcon =
-    (completedSteps) =>
-      ({ active, icon }) => {
-        const isCompleted = completedSteps.has(icon - 1);
-
-        if (isCompleted) {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 30,
-                height: 30,
-                borderRadius: '50%',
-                backgroundColor: '#1976d2',
-                color: '#fff',
-                fontSize: 16,
-              }}
-            >
-              ✓
-            </div>
-          );
-        }
-        if (active) {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 30,
-                height: 30,
-                borderRadius: '50%',
-                backgroundColor: '#f2912d',
-                color: '#fff',
-                fontSize: 14,
-                fontWeight: 'bold',
-                boxShadow: '0 0 0 4px rgba(242, 145, 45, 0.25)',
-              }}
-            >
-              {icon}
-            </div>
-          );
-        }
-        return (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 30,
-              height: 30,
-              borderRadius: '50%',
-              backgroundColor: '#e0e0e0',
-              color: '#9e9e9e',
-              fontSize: 14,
-            }}
+  const renderStepper = (visibleSteps, extraSx) => (
+    <Stepper
+      alternativeLabel
+      activeStep={step}
+      connector={<StepsConnector />}
+      sx={extraSx}
+    >
+      {visibleSteps.map((s) => (
+        <Step key={s.index} completed={completedSteps.has(s.index)}>
+          <StepLabel
+            StepIconComponent={StepIcon}
+            onClick={() => handleStepClick(s.index)}
+            sx={stepLabelSx(s.index <= maxStep)}
           >
-            {icon}
-          </div>
-        );
-      };
-  const CustomStepIcon = makeStepIcon(completedSteps);
+            {s.title}
+          </StepLabel>
+        </Step>
+      ))}
+    </Stepper>
+  );
 
   return (
-    <>
+    <Box sx={{ bgcolor: PAGE_BG, minHeight: 'calc(100vh - 64px)', py: { xs: 2, md: 4 } }}>
       <Dialog open={isDraftPromptOpen} onClose={handleDiscardDraft}>
-        <DialogTitle>{t('resume_draft_title')}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t('resume_draft_title')}</DialogTitle>
         <DialogContent>
           <DialogContentText>{t('resume_draft_message')}</DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDiscardDraft}>{t('resume_draft_discard')}</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={handleDiscardDraft} color="inherit">
+            {t('resume_draft_discard')}
+          </Button>
           <Button onClick={handleResumeDraft} variant="contained" autoFocus>
             {t('resume_draft_continue')}
           </Button>
@@ -358,123 +419,103 @@ const CreateExperiment = () => {
         open={saveFailure.open}
         onClose={() => setSaveFailure({ open: false, message: '' })}
       >
-        <DialogTitle>{t('experiment_save_failed_title')}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t('experiment_save_failed_title')}</DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ mb: 1 }}>{saveFailure.message}</DialogContentText>
           <DialogContentText>{t('experiment_save_failed_message')}</DialogContentText>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSaveFailure({ open: false, message: '' })}>{t('close')}</Button>
-          <Button onClick={handleDownloadDraftBackup}>{t('download_draft_backup')}</Button>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button color="inherit" onClick={() => setSaveFailure({ open: false, message: '' })}>
+            {t('close')}
+          </Button>
+          <Button variant="outlined" onClick={handleDownloadDraftBackup}>
+            {t('download_draft_backup')}
+          </Button>
           <Button onClick={handleRetryCreateExperiment} variant="contained" autoFocus>
             {t('retry')}
           </Button>
         </DialogActions>
       </Dialog>
 
-      <Typography variant="h4" component="h1" gutterBottom align="center">
-        {t('Experiment_create')}
-      </Typography>
-
-      {(autosaveStatus === AUTOSAVE_STATUS.SAVING || autosaveStatus === AUTOSAVE_STATUS.SAVED) && (
-        <LinearProgress
-          role="status"
-          aria-label={t(
-            autosaveStatus === AUTOSAVE_STATUS.SAVING ? 'autosave_saving' : 'autosave_saved',
-          )}
+      <Container maxWidth="lg">
+        <Box
           sx={{
-            position: 'fixed',
-            top: { xs: 56, sm: 64 },
-            left: 0,
-            width: '100%',
-            height: 3,
-            zIndex: 1400,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1,
+            mb: 3,
+            minHeight: 56,
           }}
-        />
-      )}
-
-      {autosaveStatus === AUTOSAVE_STATUS.ERROR && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-          <Alert severity="warning" sx={{ py: 0, alignItems: 'center' }}>
-            {t('autosave_error')}
-          </Alert>
+        >
+          <Box>
+            <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+              {t('Experiment_create')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('experiment_create_subtitle')}
+            </Typography>
+          </Box>
+          <AutosaveIndicator status={autosaveStatus} />
         </Box>
-      )}
 
-      <Stepper sx={{ display: { xs: 'none', sm: 'flex' } }} activeStep={step} alternativeLabel>
-        {STEPS.map((s) => (
-          <Step key={s.index} completed={s.index < step}>
-            <StepLabel
-              StepIconComponent={CustomStepIcon}
-              onClick={() => handleStepClick(s.index)}
-              sx={{
-                cursor: s.index <= maxStep ? 'pointer' : 'default',
-                opacity: s.index <= maxStep ? 1 : 0.5,
-              }}
-            >
-              {s.title}
-            </StepLabel>
-          </Step>
-        ))}
-      </Stepper>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: { xs: 2, sm: 3 },
+            mb: 3,
+            borderRadius: '16px',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+          }}
+        >
+          {renderStepper(STEPS, { display: { xs: 'none', sm: 'flex' } })}
+          {renderStepper(
+            STEPS.filter((s) => s.index >= step - 1 && s.index <= step + 1),
+            { display: { xs: 'flex', sm: 'none' } },
+          )}
+        </Paper>
 
-      <Stepper
-        sx={{ display: { xs: 'flex', sm: 'none' } }}
-        activeStep={step}
-        alternativeLabel
-        nonLinear
-      >
-        {STEPS.filter((s) => s.index >= step - 1 && s.index <= step + 1).map((s) => (
-          <Step key={s.index} completed={s.index < step}>
-            <StepLabel
-              StepIconComponent={CustomStepIcon}
-              onClick={() => handleStepClick(s.index)}
-              sx={{ cursor: s.index <= maxStep ? 'pointer' : 'default' }}
-            >
-              {s.title}
-            </StepLabel>
-          </Step>
-        ))}
-      </Stepper>
-
-      <StepContext.Provider
-        value={{
-          step,
-          setStep: handleSetStep,
-          handleCreateExperiment,
-          ExperimentTitle,
-          setExperimentTitle,
-          ExperimentType,
-          setExperimentType,
-          BtypeExperiment,
-          setBtypeExperiment,
-          BalancedRuleType,
-          setBalancedRuleType,
-          BalancedSurveyId,
-          setBalancedSurveyId,
-          BalancedQuestionIds,
-          setBalancedQuestionIds,
-          ExperimentDesc,
-          setExperimentDesc,
-          ExperimentTasks,
-          setExperimentTasks,
-          ExperimentSurveys,
-          setExperimentSurveys,
-          ExperimentTitleICF,
-          setExperimentTitleICF,
-          ExperimentDescICF,
-          setExperimentDescICF,
-          isCurrentStepValid,
-          setIsCurrentStepValid,
-        }}
-      >
-        {step === 0 && <ExperimentMetadataForm />}
-        {step === 1 && <ExperimentICF />}
-        {step === 2 && <ExperimentQuestionnaire />}
-        {step === 3 && <StudyDesignForm />}
-        {step === 4 && <ExperimentTask />}
-        {step === 5 && <ConfirmCreateExperiment />}
-      </StepContext.Provider>
+        <StepContext.Provider
+          value={{
+            step,
+            setStep: handleSetStep,
+            handleCreateExperiment,
+            ExperimentTitle,
+            setExperimentTitle,
+            ExperimentType,
+            setExperimentType,
+            BtypeExperiment,
+            setBtypeExperiment,
+            BalancedRuleType,
+            setBalancedRuleType,
+            BalancedSurveyId,
+            setBalancedSurveyId,
+            BalancedQuestionIds,
+            setBalancedQuestionIds,
+            ExperimentDesc,
+            setExperimentDesc,
+            ExperimentTasks,
+            setExperimentTasks,
+            ExperimentSurveys,
+            setExperimentSurveys,
+            ExperimentTitleICF,
+            setExperimentTitleICF,
+            ExperimentDescICF,
+            setExperimentDescICF,
+            isCurrentStepValid,
+            setIsCurrentStepValid,
+          }}
+        >
+          {step === 0 && <ExperimentMetadataForm />}
+          {step === 1 && <ExperimentICF />}
+          {step === 2 && <ExperimentQuestionnaire />}
+          {step === 3 && <StudyDesignForm />}
+          {step === 4 && <ExperimentTask />}
+          {step === 5 && <ConfirmCreateExperiment />}
+        </StepContext.Provider>
+      </Container>
 
       <Snackbar
         open={feedback.open}
@@ -491,7 +532,7 @@ const CreateExperiment = () => {
           {feedback.message}
         </Alert>
       </Snackbar>
-    </>
+    </Box>
   );
 };
 

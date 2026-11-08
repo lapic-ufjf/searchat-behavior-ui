@@ -32,16 +32,6 @@ import { ThemeProvider } from '@mui/material/styles';
 import theme from './theme';
 import EditUser from './pages/components/EditUser';
 
-const RoleGuard = ({ requireResearcher }) => {
-  const user = JSON.parse(localStorage.getItem('user'));
-
-  if (!user || (requireResearcher && !user.researcher)) {
-    return <Navigate to="/experiments" replace />;
-  }
-
-  return <Outlet />;
-};
-
 const Router = () => {
   return (
     <ThemeProvider theme={theme}>
@@ -63,7 +53,7 @@ const Router = () => {
 
         <Route path="/experiments" element={<PrivateRoutes />}>
           <Route index element={<Experiments />} />
-          <Route element={<RoleGuard requireResearcher={true} />}>
+          <Route>
             <Route path="new" element={<CreateExperiment />} />
             <Route path=":experimentId/edit" element={<EditExperiment />} />
             <Route path=":experimentId/participants" element={<EditUser />} />

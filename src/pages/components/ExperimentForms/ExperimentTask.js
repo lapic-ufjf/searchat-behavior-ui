@@ -468,7 +468,7 @@ const ExperimentTask = () => {
             backgroundColor: '#f9f9f9',
             borderRadius: '8px',
             boxShadow: 4,
-            width: { xs: '100%', sm: '60%' },
+            width: { xs: '100%' },
             marginX: 'auto',
           }}
         >

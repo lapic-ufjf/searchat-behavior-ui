@@ -13,5 +13,24 @@ export const theme = createTheme({
       accent: '#f2912d',
     },
   },
+  shape: { borderRadius: 10 },
+  typography: {
+    button: { textTransform: 'none', fontWeight: 600 },
+  },
+  components: {
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { borderRadius: 10, paddingInline: 20 } },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: { borderRadius: 10, backgroundColor: '#fff' },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: { paper: { borderRadius: 16 } },
+    },
+  },
 });
+
 export default theme;

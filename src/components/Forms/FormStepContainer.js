@@ -19,7 +19,7 @@ const FormStepContainer = ({ children }) => {
     >
       <Box
         sx={{
-          width: { xs: '100%', sm: '60%' },
+          width: { xs: '100%'},
           padding: 2,
           display: 'flex',
           flexDirection: 'column',

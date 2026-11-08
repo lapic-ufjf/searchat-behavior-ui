@@ -24,6 +24,7 @@ import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 import EditIcon from '@mui/icons-material/Edit';
 import PersonIcon from '@mui/icons-material/Person';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CopyAll from '@mui/icons-material/CopyAll';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ToggleOffIcon from '@mui/icons-material/ToggleOff';
 import ToggleOnIcon from '@mui/icons-material/ToggleOn';
@@ -156,6 +157,7 @@ const OwnerActions = ({
   onEdit,
   onEdituser,
   onAccess,
+  onDuplicate,
   onDelete,
   onViewStats,
   t,
@@ -255,7 +257,18 @@ const OwnerActions = ({
           <ListItemIcon>
             <FileDownloadIcon fontSize="small" color="action" />
           </ListItemIcon>
-          <ListItemText>{t?.('export') ?? 'EXPORTAR'}</ListItemText>
+          <ListItemText>{t?.('export')}</ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            handleCloseMenu();
+            onDuplicate(experiment._id);
+          }}
+        >
+          <ListItemIcon>
+            <CopyAll fontSize="small" color="action" />
+          </ListItemIcon>
+          <ListItemText>{t?.('duplicate')}</ListItemText>
         </MenuItem>
 
         <MenuItem
@@ -268,8 +281,9 @@ const OwnerActions = ({
           <ListItemIcon>
             <DeleteIcon fontSize="small" color="error" />
           </ListItemIcon>
-          <ListItemText>{t?.('delete') ?? 'EXCLUIR'}</ListItemText>
+          <ListItemText>{t?.('delete')}</ListItemText>
         </MenuItem>
+
       </Menu>
     </Box>
   );
@@ -310,6 +324,7 @@ const ExperimentAccordion = ({
   onAccess,
   onEdit,
   onEditStatus,
+  onDuplicate,
   onDelete,
   onEdituser,
   onViewStats,
@@ -424,6 +439,7 @@ const ExperimentAccordion = ({
                 onEdit={onEdit}
                 onEdituser={onEdituser}
                 onAccess={onAccess}
+                onDuplicate={onDuplicate}
                 onDelete={onDelete}
                 onViewStats={onViewStats}
                 t={t}
