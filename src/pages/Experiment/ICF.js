@@ -6,8 +6,17 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { api } from '../../config/axios';
-import { Typography, Container, Paper, Button, FormControlLabel, Checkbox } from '@mui/material';
+import {
+  Typography,
+  Container,
+  Paper,
+  Button,
+  FormControlLabel,
+  Checkbox,
+  Box,
+} from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { ICF_SECTIONS, sectionText } from '../components/ExperimentForms/icfSections';
 
 const ICF = () => {
   const { experimentId } = useParams();
@@ -102,6 +111,10 @@ const ICF = () => {
     );
   }
 
+  const sectionList = Array.isArray(icf.sections)
+    ? icf.sections.filter((section) => section && section.content)
+    : [];
+
   return isAuthenticated ? (
     <Paper elevation={3} style={{ padding: '16px' }}>
       <Container elevation={3} maxWidth="md">
@@ -110,13 +123,34 @@ const ICF = () => {
             {icf.title}
           </Typography>
 
-          <Typography
-            variant="body1"
-            component="div"
-            className="rich-text-preview"
-            sx={{ mb: 2 }}
-            dangerouslySetInnerHTML={{ __html: icf.description }}
-          />
+          {sectionList.length > 0 ? (
+            sectionList.map((section) => {
+              const known = ICF_SECTIONS.find((item) => item.id === section.key);
+              return (
+                <Box key={section.key} sx={{ mb: 2 }}>
+                  {known && (
+                    <Typography variant="h6" gutterBottom>
+                      {sectionText(t, known, 'title')}
+                    </Typography>
+                  )}
+                  <Typography
+                    variant="body1"
+                    component="div"
+                    className="rich-text-preview"
+                    dangerouslySetInnerHTML={{ __html: section.content }}
+                  />
+                </Box>
+              );
+            })
+          ) : (
+            <Typography
+              variant="body1"
+              component="div"
+              className="rich-text-preview"
+              sx={{ mb: 2 }}
+              dangerouslySetInnerHTML={{ __html: icf.description }}
+            />
+          )}
 
           <Typography
             variant="body1"

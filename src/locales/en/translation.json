@@ -122,6 +122,7 @@
   "edit_task": "Tasks",
   "participants": "Participants",
   "edit_participants": "Edit Participants",
+    "edit_participants_subtitle": "Manage who participates in this experiment and share the invitation link.",
   "email_label": "Registered email",
   "end_task": "End search task",
   "enter_label": "Enter",

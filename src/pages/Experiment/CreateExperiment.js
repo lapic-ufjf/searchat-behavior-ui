@@ -454,7 +454,9 @@ const CreateExperiment = () => {
               {t('Experiment_create')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {t('experiment_create_subtitle')}
+              {t('experiment_create_subtitle', {
+                defaultValue: 'Siga as etapas para configurar seu experimento.',
+              })}
             </Typography>
           </Box>
           <AutosaveIndicator status={autosaveStatus} />

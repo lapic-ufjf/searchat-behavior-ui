@@ -93,11 +93,12 @@ const escapeHtml = (text) =>
     .replace(/'/g, '&#39;');
 
 export const buildIcfHtml = (values, t) => {
+  const titleOf = (section) => (t ? sectionText(t, section, 'title') : section.title);
   const legacy = isFilled(values[LEGACY_SECTION_ID]) ? values[LEGACY_SECTION_ID] : '';
   const structured = ICF_SECTIONS.filter((section) => isFilled(values[section.id]))
     .map(
       (section) =>
-        `<h3 data-icf-section="${section.id}">${escapeHtml(sectionText(t, section, 'title'))}</h3>${values[section.id]}`,
+        `<h3 data-icf-section="${section.id}">${escapeHtml(titleOf(section))}</h3>${values[section.id]}`,
     )
     .join('');
   return legacy + structured;
@@ -121,3 +122,17 @@ export const parseIcfHtml = (html) => {
 
   return result;
 };
+
+export const htmlToSectionList = (html) => {
+  const values = parseIcfHtml(html);
+  return [LEGACY_SECTION, ...ICF_SECTIONS]
+    .filter((section) => isFilled(values[section.id]))
+    .map((section) => ({ key: section.id, content: values[section.id] }));
+};
+
+export const sectionListToValues = (list) =>
+  Object.fromEntries(
+    (Array.isArray(list) ? list : [])
+      .filter((item) => item && item.key)
+      .map((item) => [item.key, item.content || '']),
+  );
