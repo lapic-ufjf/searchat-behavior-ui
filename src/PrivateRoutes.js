@@ -8,6 +8,7 @@ import { Outlet, useNavigate, Navigate, useLocation, matchPath } from 'react-rou
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import ListItemButton from '@mui/material/ListItemButton';
+import ScienceIcon from '@mui/icons-material/Science';
 import Menu from '@mui/material/Menu';
 import Drawer from '@mui/material/Drawer';
 import MenuItem from '@mui/material/MenuItem';
@@ -28,7 +29,6 @@ import {
   Button,
   IconButton,
 } from '@mui/material';
-import HomeIcon from '@mui/icons-material/Home';
 import MailIcon from '@mui/icons-material/Mail';
 
 
@@ -114,8 +114,8 @@ export function PrivateRoutes(props) {
       <List sx={{ px: 1 }}>
         <ListItem disablePadding>
           <ListItemButton onClick={handleGoHome} sx={{ borderRadius: 2, mb: 0.5 }}>
-            <HomeIcon sx={{ mr: 2, color: 'brand.main' }} />
-            <ListItemText primary="Home" />
+            <ScienceIcon sx={{ mr: 2, color: 'brand.main' }} />
+            <ListItemText primary={t('menu_home')} />
           </ListItemButton>
         </ListItem>
 
