@@ -34,12 +34,17 @@ import ExperimentICF from '../components/ExperimentForms/ExperimentICF';
 import ExperimentQuestionnaire from '../components/ExperimentForms/ExperimentQuestionnaire';
 import ExperimentTask from '../components/ExperimentForms/ExperimentTask';
 import StepContext from '../components/ExperimentForms/context/StepContext';
+import {
+  buildIcfHtml,
+  htmlToSectionList,
+  sectionListToValues,
+} from '../components/ExperimentForms/icfSections';
 
 const drawerWidth = 300;
 const appBarHeight = 64;
 
 const EditExperiment = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { experimentId } = useParams();
   const [user] = useState(JSON.parse(localStorage.getItem('user')));
 
@@ -79,13 +84,23 @@ const EditExperiment = () => {
       const { data } = await api.get(`/icf/experiment/${experimentId}`, {
         headers: { Authorization: `Bearer ${user.accessToken}` },
       });
+      const hasSections = Array.isArray(data.sections) && data.sections.length > 0;
       setExperimentTitleICF(data.title || '');
-      setExperimentDescICF(data.description || '');
+      setExperimentDescICF(
+        hasSections ? buildIcfHtml(sectionListToValues(data.sections)) : data.description || '',
+      );
       setIcfid(data._id || '');
     } catch (err) {
       console.error('Error fetching ICF:', err);
+      setFeedback({
+        open: true,
+        message: i18n.t('icf_load_error', {
+          defaultValue: 'Não foi possível carregar o termo de consentimento.',
+        }),
+        severity: 'error',
+      });
     }
-  }, [experimentId, user.accessToken]);
+  }, [experimentId, user.accessToken, i18n]);
 
   const fetchSurvey = useCallback(async () => {
     try {
@@ -147,6 +162,7 @@ const EditExperiment = () => {
         const updatedIcf = {
           title: ExperimentTitleICF,
           description: ExperimentDescICF,
+          sections: htmlToSectionList(ExperimentDescICF),
         };
         await api.patch(`/icf/${Icfid}`, updatedIcf, {
           headers: { Authorization: `Bearer ${user.accessToken}` },

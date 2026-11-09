@@ -85,6 +85,12 @@ const accordionSx = {
   '&.Mui-expanded': { borderColor: 'primary.main' },
 };
 
+const getInitialExpanded = (parsed) => {
+  if (isFilled(parsed[LEGACY_SECTION_ID])) return LEGACY_SECTION_ID;
+  const firstFilled = ICF_SECTIONS.find((section) => isFilled(parsed[section.id]));
+  return (firstFilled || ICF_SECTIONS[0]).id;
+};
+
 const ExperimentICF = () => {
   const {
     step,
@@ -103,9 +109,7 @@ const ExperimentICF = () => {
   const [sections, setSections] = useState(() => parseIcfHtml(ExperimentDescICF));
   const sectionsRef = useRef(sections);
   const lastEmittedRef = useRef(ExperimentDescICF);
-  const [expanded, setExpanded] = useState(() =>
-    isFilled(sections[LEGACY_SECTION_ID]) ? LEGACY_SECTION_ID : ICF_SECTIONS[0].id,
-  );
+  const [expanded, setExpanded] = useState(() => getInitialExpanded(sections));
 
   const requiredSections = ICF_SECTIONS.filter((section) => section.required);
   const filledRequired = requiredSections.filter((section) => isFilled(sections[section.id])).length;
@@ -145,6 +149,7 @@ const ExperimentICF = () => {
     const parsed = parseIcfHtml(ExperimentDescICF);
     sectionsRef.current = parsed;
     setSections(parsed);
+    setExpanded(getInitialExpanded(parsed));
   }, [ExperimentDescICF]);
 
   useEffect(() => {
